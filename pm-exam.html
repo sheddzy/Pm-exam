@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM Foundations — Comprehensive Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.emailjs.com/dist/email.min.js"></script>
+<style>
+  :root{
+    --navy:#16233F;
+    --steel:#2E4374;
+    --slate-bg:#EEF0F4;
+    --card:#FFFFFF;
+    --gold:#C9A227;
+    --gold-dim:#E4D9B0;
+    --green:#1F8A5F;
+    --red:#B33A3A;
+    --ink:#1B1F27;
+    --muted:#6B7280;
+    --border:#DCE1EA;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--slate-bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:32px 20px 80px;}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;margin:0 0 8px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  header.top{
+    text-align:center;
+    padding:36px 0 28px;
+    border-bottom:1px solid var(--border);
+    margin-bottom:32px;
+  }
+  header.top h1{font-size:28px;color:var(--navy);}
+  header.top p{color:var(--muted);margin:0;font-size:14.5px;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:28px;
+    margin-bottom:20px;
+  }
+
+  label{display:block;font-size:13.5px;font-weight:600;color:var(--navy);margin-bottom:6px;}
+  input[type=text], input[type=email]{
+    width:100%;
+    padding:11px 13px;
+    border:1.5px solid var(--border);
+    border-radius:7px;
+    font-size:15px;
+    font-family:'Inter',sans-serif;
+    margin-bottom:18px;
+    transition:border-color .15s;
+  }
+  input:focus{outline:none;border-color:var(--steel);}
+
+  button{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    border:none;
+    border-radius:7px;
+    padding:13px 26px;
+    cursor:pointer;
+    transition:transform .1s, opacity .15s;
+  }
+  button:active{transform:scale(0.98);}
+  button:focus-visible{outline:2px solid var(--steel); outline-offset:2px;}
+  .btn-primary{background:var(--navy);color:#fff;}
+  .btn-primary:hover{background:var(--steel);}
+  .btn-primary:disabled{background:#A9B0C0;cursor:not-allowed;}
+  .btn-secondary{background:transparent;color:var(--navy);border:1.5px solid var(--navy);}
+
+  /* Gantt-style progress tracker */
+  .tracker{
+    position:sticky;top:0;background:var(--slate-bg);padding:14px 0 18px;z-index:10;
+  }
+  .tracker-row{display:flex;gap:3px;margin-top:8px;}
+  .tracker-seg{flex:1;height:8px;border-radius:2px;background:var(--border);transition:background .2s;}
+  .tracker-seg.done{background:var(--gold);}
+  .tracker-label{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);}
+  #timerDisplay{font-weight:600;}
+  #timerDisplay.warn{color:var(--red);}
+
+  .qcard{margin-bottom:18px;}
+  .qmeta{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .qnum{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--gold);font-weight:600;}
+  .qtype{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border:1px solid var(--border);border-radius:20px;padding:2px 9px;}
+  .qtext{font-size:16px;font-weight:500;margin-bottom:14px;color:var(--ink);}
+  .opt{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:11px 13px;border:1.5px solid var(--border);border-radius:7px;
+    margin-bottom:8px;cursor:pointer;font-size:14.5px;transition:border-color .12s, background .12s;
+  }
+  .opt:hover{border-color:var(--steel);}
+  .opt.selected{border-color:var(--navy);background:#F1F3F8;}
+  .opt input{margin-top:3px;}
+
+  .hidden{display:none;}
+
+  /* results */
+  .score-hero{text-align:center;padding:10px 0 26px;}
+  .score-num{font-family:'Fraunces',serif;font-size:64px;color:var(--navy);font-weight:700;line-height:1;}
+  .score-sub{font-family:'IBM Plex Mono',monospace;color:var(--muted);font-size:13px;margin-top:6px;}
+  .pill{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;margin-top:12px;letter-spacing:.03em;}
+  .pill.pass{background:#E4F3EC;color:var(--green);}
+  .pill.fail{background:#F7E9E9;color:var(--red);}
+
+  table.breakdown{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px;}
+  table.breakdown th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 4px;border-bottom:1.5px solid var(--border);}
+  table.breakdown td{padding:9px 4px;border-bottom:1px solid var(--border);}
+  .bar-bg{background:var(--border);border-radius:4px;height:6px;width:100%;overflow:hidden;}
+  .bar-fill{background:var(--gold);height:100%;}
+
+  .status-line{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;padding:12px 14px;border-radius:7px;margin-top:16px;
+  }
+  .status-line.ok{background:#E4F3EC;color:var(--green);}
+  .status-line.err{background:#F7E9E9;color:var(--red);}
+  .status-line.pending{background:#F1F3F8;color:var(--steel);}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="eyebrow">PM Foundations · Weeks 1–13</div>
+  <h1>Comprehensive Assessment</h1>
+  <p>26 questions · objective, scenario &amp; reasoning · randomized each attempt · 70% required to pass</p>
+</header>
+
+<div class="wrap">
+
+  <!-- SCREEN 1: REGISTRATION -->
+  <section id="screen-register" class="card">
+    <h2>Before you begin</h2>
+    <p style="color:var(--muted);font-size:14px;margin-top:0;margin-bottom:20px;">Enter your details below. Your result will be sent automatically to your instructor and to your own email when you submit.</p>
+    <label for="regName">Full name</label>
+    <input type="text" id="regName" placeholder="e.g. Ada Okafor">
+    <label for="regCohort">Cohort</label>
+    <input type="text" id="regCohort" placeholder="e.g. Codarhq PM Foundations — Cohort 5">
+    <label for="regEmail">Your email (for your copy of the result)</label>
+    <input type="email" id="regEmail" placeholder="you@example.com">
+    <button class="btn-primary" onclick="startExam()">Start assessment →</button>
+  </section>
+
+  <!-- SCREEN 2: EXAM -->
+  <section id="screen-exam" class="hidden">
+    <div class="tracker">
+      <div class="tracker-label"><span id="trackerCount">0 answered</span><span id="timerDisplay">15:00</span></div>
+      <div class="tracker-row" id="trackerRow"></div>
+    </div>
+    <div id="questionList"></div>
+    <div class="card" style="text-align:center;">
+      <p id="unansweredWarning" style="color:var(--red);font-size:13.5px;display:none;margin-top:0;">Please answer every question before submitting.</p>
+      <button class="btn-primary" onclick="submitExam()">Submit assessment</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: RESULTS -->
+  <section id="screen-results" class="hidden">
+    <div class="card">
+      <div class="score-hero">
+        <div class="eyebrow" id="resultName">—</div>
+        <div class="score-num" id="scorePercent">0%</div>
+        <div class="score-sub" id="scoreRaw">0 correct</div>
+        <div id="passPill"></div>
+      </div>
+      <h3 style="font-size:15px;color:var(--navy);">Performance by topic</h3>
+      <table class="breakdown" id="breakdownTable"></table>
+    </div>
+    <div class="card">
+      <h3 style="font-size:15px;color:var(--navy);margin-bottom:10px;">Delivery</h3>
+      <div id="emailStatusInstructor" class="status-line pending">Sending result to instructor…</div>
+      <div id="emailStatusStudent" class="status-line pending" style="margin-top:8px;">Sending your copy…</div>
+      <div id="mailtoFallback" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <footer>PM Foundations Assessment · For academic use</footer>
+</div>
+
+<script>
+/* ============================================================
+   EMAILJS SETUP — REQUIRED FOR AUTOMATIC EMAIL DELIVERY
+   ============================================================
+   Static websites can't send email directly (no SMTP access in
+   the browser). This uses EmailJS, a free service that relays
+   the message for you. Setup takes about 5 minutes:
+
+   1. Go to https://www.emailjs.com and create a free account.
+   2. Add an Email Service (e.g. connect your Gmail) — copy the
+      "Service ID" it gives you.
+   3. Create an Email Template with these variables in the body:
+      {{to_email}}, {{student_name}}, {{cohort}}, {{score}},
+      {{percentage}}, {{pass_status}}, {{breakdown}}
+      Set the template's "To Email" field to: {{to_email}}
+      Copy the "Template ID".
+   4. Go to Account > General and copy your "Public Key".
+   5. Paste all three values into the CONFIG object below.
+
+   Until these are filled in, the page will still score the
+   exam correctly and show a "mailto:" button so results can be
+   sent manually — nothing is silently broken.
+   ============================================================ */
+const CONFIG = {
+  EMAILJS_PUBLIC_KEY: "wNSMR1Bn2krrRlVpT",
+  EMAILJS_SERVICE_ID: "service_jk8ddt9",
+  EMAILJS_TEMPLATE_ID: "template_yrvk0ie",
+  INSTRUCTOR_EMAIL: "learn.shedrackebete@gmail.com"
+};
+
+const EXAM_DURATION_SECONDS = 15 * 60;
+let timerInterval = null;
+let examDeadline = null;
+
+const isEmailConfigured = () =>
+  !CONFIG.EMAILJS_PUBLIC_KEY.startsWith("YOUR_") &&
+  !CONFIG.EMAILJS_SERVICE_ID.startsWith("YOUR_") &&
+  !CONFIG.EMAILJS_TEMPLATE_ID.startsWith("YOUR_");
+
+if (window.emailjs && isEmailConfigured()) {
+  emailjs.init({ publicKey: CONFIG.EMAILJS_PUBLIC_KEY });
+}
+
+/* ============================================================
+   QUESTION POOL — 68 items across 6 topics, Weeks 1–13
+   Each attempt draws a stratified random subset (same per-topic
+   quota every time = fair difficulty), shuffles question order
+   and answer-option order. Two attempts will rarely look alike.
+   ============================================================ */
+const QUESTION_POOL = {
+  "Foundations & Structure": [
+    { type:"Objective", q:"What best distinguishes a project from ongoing business operations?",
+      options:["Projects use more resources than operations","Projects are temporary, with a defined start and end, and produce a unique output","Projects always involve external vendors","Projects require more staff than operations"], correct:1 },
+    { type:"Objective", q:"Which document formally authorises a project and gives the PM authority to apply organisational resources?",
+      options:["Business case","Feasibility study","Project charter","Stakeholder register"], correct:2 },
+    { type:"Scenario", q:"A client asks you to add two new features. The deadline and budget are both fixed and cannot move. What should you do, based on the triple constraint?",
+      options:["Add the features and say nothing","Explain that something must give — likely scope or quality elsewhere — and let the client choose the trade-off","Refuse the client entirely with no discussion","Extend the deadline without telling the sponsor"], correct:1 },
+    { type:"Objective", q:"In which organisational structure does the project manager have the least authority over resources?",
+      options:["Projectized","Strong matrix","Functional","Balanced matrix"], correct:2 },
+    { type:"Objective", q:"According to Kotter's 8-step change model, what is the first step in leading organisational change?",
+      options:["Communicate the vision","Create urgency","Remove obstacles","Anchor the change in culture"], correct:1 },
+    { type:"Objective", q:"Which of the following is a defining characteristic of a program compared to a single project?",
+      options:["A program has a shorter timeline than a project","A program is a group of related projects managed together for benefits not available from managing them individually","A program never has a budget","A program is identical to a portfolio"], correct:1 },
+    { type:"Scenario", q:"Two departments disagree on project priority because they report to different functional managers with competing goals. Which structure is most likely causing this friction?",
+      options:["Projectized","Weak/functional matrix, where functional managers control resource priority","Strong matrix","There is no structural cause"], correct:1 },
+    { type:"Objective", q:"Which of these is NOT one of Kotter's 8 steps for leading change?",
+      options:["Create a sense of urgency","Build a guiding coalition","Conduct a full financial audit","Generate short-term wins"], correct:2 },
+    { type:"Objective", q:"A project sponsor's primary role is to:",
+      options:["Perform day-to-day task management","Provide resources, remove organisational obstacles, and champion the project at senior level","Write the detailed project schedule","Approve every individual task"], correct:1 },
+    { type:"Scenario", q:"A PM has full authority to assign staff and set priorities without needing sign-off from functional department heads. What structure are they most likely operating in?",
+      options:["Functional","Weak matrix","Projectized","Balanced matrix"], correct:2 },
+    { type:"Objective", q:"Which certification is best suited for an entry-level project manager with limited experience, focused on PM fundamentals?",
+      options:["PMP","PRINCE2","CAPM","PMI-ACP"], correct:2 },
+    { type:"Objective", q:"According to the course material, approximately what percentage of total project costs are locked in during the first 20% of the project timeline?",
+      options:["20%","50%","80%","100%"], correct:2 },
+  ],
+  "Scope, Stakeholders & Planning": [
+    { type:"Scenario", q:"A regional director has significant power over your budget approval but rarely engages with the project or asks questions. Which stakeholder engagement strategy fits?",
+      options:["Manage closely","Keep satisfied","Keep informed","Monitor only"], correct:1 },
+    { type:"Objective", q:"Which SMART criteria are missing from the goal \"Improve customer service\"?",
+      options:["Only Achievable","Specific, Measurable, and Time-bound","Only Relevant","None — it meets all SMART criteria"], correct:1 },
+    { type:"Scenario", q:"Midway through a website project, a stakeholder insists translation into three languages was \"always part of the plan,\" though it was never written down. What should the PM have done to prevent this?",
+      options:["Relied on stakeholders remembering verbal agreements","Explicitly documented what is out-of-scope alongside what's in-scope, with written sign-off","Assumed goodwill would resolve any dispute","Added the languages for free to avoid conflict"], correct:1 },
+    { type:"Scenario", q:"A developer spends two extra days adding a polished animation the client never requested. What is this an example of, and why does it matter?",
+      options:["Scope validation — no real concern","Gold-plating — it consumes time and budget without adding agreed value","Risk mitigation — it reduces future risk","Change control — it was properly approved first"], correct:1 },
+    { type:"Objective", q:"In a RACI matrix, how many people should be marked \"Accountable\" for any single task?",
+      options:["As many as are involved","Exactly one","None, if the PM is Responsible","At least two, for redundancy"], correct:1 },
+    { type:"Objective", q:"The stakeholder register typically does NOT include:",
+      options:["Stakeholder interests and expectations","Stakeholder's personal salary details","Influence/power level","Classification (internal/external)"], correct:1 },
+    { type:"Scenario", q:"A key stakeholder has low power and low interest in the project. What's the recommended engagement strategy?",
+      options:["Manage closely","Keep satisfied","Keep informed","Monitor with minimal effort"], correct:3 },
+    { type:"Objective", q:"A Work Breakdown Structure (WBS) is best described as:",
+      options:["A calendar of project milestones","A hierarchical decomposition of the total scope of work into manageable components","A financial ledger of project costs","A list of project risks"], correct:1 },
+    { type:"Objective", q:"Scope creep most commonly results from:",
+      options:["Well-documented, approved change requests","Uncontrolled changes or additions to scope without corresponding adjustments to time, cost, or resources","Reducing project scope deliberately","Formal change control board approval"], correct:1 },
+    { type:"Objective", q:"Which element of a communication matrix specifies WHO an update is intended for?",
+      options:["Channel","Frequency","Stakeholder","Owner"], correct:2 },
+    { type:"Scenario", q:"The steering committee wants a monthly executive summary via presentation, while the project team wants daily task updates via Slack. What does this reflect in project communication planning?",
+      options:["Poor planning — everyone should get the same report","Correct practice — different stakeholders require different channels and frequency based on their needs","A sign the PM should eliminate the steering committee report","Duplicate effort that should be removed"], correct:1 },
+    { type:"Objective", q:"A Requirements Traceability Matrix (RTM) is used to:",
+      options:["Track team velocity across sprints","Link each stakeholder requirement to the deliverable that satisfies it and the test case that verifies it","Record the project's financial closure","Assign RACI roles"], correct:1 },
+  ],
+  "Risk, Cost & Procurement": [
+    { type:"Scenario", q:"A risk is rated 4 for probability and 5 for impact on a 5×5 probability-impact matrix. How should it be classified?",
+      options:["Low","Medium","Critical","Cannot be determined without more data"], correct:2 },
+    { type:"Objective", q:"Which risk response strategy shifts the financial consequence of a risk to a third party, such as through insurance?",
+      options:["Avoid","Mitigate","Transfer","Accept"], correct:2 },
+    { type:"Objective", q:"Which cost estimation technique is generally the most accurate, but requires the most detailed scope information to use?",
+      options:["Analogous","Parametric","Bottom-up","Three-point (PERT)"], correct:2 },
+    { type:"Scenario", q:"At the midpoint of a project, Earned Value is $40,000 and Actual Cost is $50,000. What does this tell the PM?",
+      options:["The project is under budget","The project is earning less value than it is spending — it's over budget (CPI = 0.8)","The project is exactly on budget","There isn't enough information to assess cost"], correct:1 },
+    { type:"Objective", q:"Which procurement document should a PM issue to request detailed proposals from vendors, rather than simple price quotes?",
+      options:["RFI","RFQ","RFP","SLA"], correct:2 },
+    { type:"Objective", q:"Which risk response strategy means acknowledging a risk and planning a contingency, or simply absorbing it, without proactive prevention?",
+      options:["Avoid","Mitigate","Transfer","Accept"], correct:3 },
+    { type:"Scenario", q:"A risk is rated 1 for probability and 1 for impact on a 5×5 matrix. How should it be classified?",
+      options:["Critical","Medium","Low","High"], correct:2 },
+    { type:"Objective", q:"An analogous cost estimate is based primarily on:",
+      options:["Detailed bottom-up costing of every work package","Historical costs of similar past projects, adjusted for known differences","A vendor's fixed-price quote","Three-point statistical modelling"], correct:1 },
+    { type:"Scenario", q:"The Schedule Performance Index (SPI) for a project is calculated at 0.75. What does this indicate?",
+      options:["The project is ahead of schedule","The project is progressing at only 75% of the planned rate — behind schedule","The project is exactly on schedule","SPI does not relate to schedule performance"], correct:1 },
+    { type:"Objective", q:"An RFQ (Request for Quotation) is typically used when:",
+      options:["The buyer needs detailed technical proposals evaluated on approach","The requirement is well-defined and price is the primary differentiator","The buyer only wants general information about a vendor's capabilities","No procurement is planned"], correct:1 },
+    { type:"Objective", q:"In Earned Value Management, the formula EAC = BAC ÷ CPI is used to:",
+      options:["Calculate how much work remains","Forecast the total cost of the project at the current rate of cost performance","Determine the schedule variance","Calculate the risk exposure"], correct:1 },
+    { type:"Scenario", q:"A make-or-buy analysis determines that purchasing a component externally is more cost-effective than building it in-house. This decision is made during which procurement stage?",
+      options:["Close Procurement","Plan Procurement","Administer Contract","Select Sellers"], correct:1 },
+  ],
+  "Execution, Change & Quality": [
+    { type:"Scenario", q:"The documentation team can begin writing the user manual as soon as development starts, without waiting for development to finish. What dependency type is this?",
+      options:["Finish-to-Start","Start-to-Start","Finish-to-Finish","Start-to-Finish"], correct:1 },
+    { type:"Scenario", q:"The Change Control Board approves a client's request to add a new reporting module. What must the PM do immediately after?",
+      options:["Nothing, until the project closes","Update the project management plan and baseline to reflect the approved change","Track it separately and merge it at closure","Proceed with the work but leave the original plan untouched"], correct:1 },
+    { type:"Objective", q:"Which statement best distinguishes Quality Assurance (QA) from Quality Control (QC)?",
+      options:["QA is reactive, QC is proactive","QA focuses on preventing defects through process; QC focuses on detecting defects in the product","They are the same activity performed by different people","QC only happens at project initiation"], correct:1 },
+    { type:"Objective", q:"In the PDCA (Deming) improvement cycle, what comes immediately after \"Do\"?",
+      options:["Act","Check","Plan","Close"], correct:1 },
+    { type:"Scenario", q:"A sponsor only wants to see items that require an executive decision, not a full weekly update. Which report type should the PM prepare?",
+      options:["Status report","Progress report","Exception report","Lessons learned report"], correct:2 },
+    { type:"Scenario", q:"Task B cannot finish until Task A finishes, but Task B can start independently of Task A. What dependency type is this?",
+      options:["Finish-to-Start","Start-to-Start","Finish-to-Finish","Start-to-Finish"], correct:2 },
+    { type:"Objective", q:"A change request that has NOT yet been reviewed by the Change Control Board should be:",
+      options:["Implemented immediately to save time","Logged and held pending formal review and decision","Ignored entirely","Automatically rejected"], correct:1 },
+    { type:"Scenario", q:"Quality inspections find several defective units after production is already complete. Which quality practice does this represent?",
+      options:["Quality Assurance","Quality Control","Quality Planning","Continuous improvement"], correct:1 },
+    { type:"Objective", q:"In the PDCA cycle, the \"Act\" phase primarily involves:",
+      options:["Designing the original plan","Standardising successful changes or adjusting the approach based on what was learned","Executing the plan for the first time","Doing nothing until the next cycle"], correct:1 },
+    { type:"Objective", q:"A Fishbone (Cause & Effect) diagram is primarily used to:",
+      options:["Rank causes by frequency using the 80/20 rule","Visually map potential root causes of a defect across categories like people, process, and machine","Track schedule variance","Assign RACI roles"], correct:1 },
+    { type:"Objective", q:"A Pareto Chart applies the 80/20 rule to help a team:",
+      options:["Assign accountability for tasks","Identify the small number of causes responsible for the majority of defects","Calculate earned value","Build a WBS"], correct:1 },
+    { type:"Scenario", q:"A project status report is sent every week regardless of whether anything urgent has happened. What type of report is this?",
+      options:["Exception report","Progress/status report","Lessons learned report","Risk report"], correct:1 },
+  ],
+  "Agile & Scrum": [
+    { type:"Objective", q:"In Scrum, who decides what gets built and in what priority order?",
+      options:["Scrum Master","Development Team","Product Owner","Project Sponsor"], correct:2 },
+    { type:"Scenario", q:"During the Daily Scrum, a manager tries to use the meeting to get a status update for leadership. Why is this a misuse of the ceremony?",
+      options:["The Daily Scrum is a coordination meeting for the team, not a status report to management","The Daily Scrum is meant exclusively for the Product Owner","The Daily Scrum should be cancelled whenever a manager attends","There is no defined purpose for the Daily Scrum"], correct:0 },
+    { type:"Objective", q:"The term \"ScrumBut\" describes:",
+      options:["A formal Scrum ceremony","Partial adoption of Scrum that keeps the overhead but drops the accountability structures that make it work","A dedicated Scrum team role","A risk response strategy"], correct:1 },
+    { type:"Objective", q:"What is the main danger of treating team velocity as a performance KPI?",
+      options:["It has no real downside","Teams may inflate estimates and cut quality to hit the number","It always improves delivery speed","It removes the need for a Product Owner"], correct:1 },
+    { type:"Objective", q:"Who is responsible for removing impediments and coaching the team on Scrum practices?",
+      options:["Product Owner","Scrum Master","Project Sponsor","Development Team lead"], correct:1 },
+    { type:"Scenario", q:"At the end of a sprint, the team demonstrates completed work to stakeholders and gathers feedback. What Scrum event is this?",
+      options:["Daily Scrum","Sprint Planning","Sprint Review","Sprint Retrospective"], correct:2 },
+    { type:"Objective", q:"The Sprint Retrospective is primarily focused on:",
+      options:["Demonstrating the product increment to stakeholders","The team reflecting on its own process and identifying improvements for the next sprint","Assigning blame for missed tasks","Re-negotiating the sprint backlog with the client"], correct:1 },
+    { type:"Scenario", q:"A team consistently commits to more story points than they can complete each sprint, leading to rolled-over work and quality shortcuts. What is this anti-pattern called?",
+      options:["Increasing velocity targets regardless of capacity","Overcommitment — forecasting beyond realistic capacity","Removing the Sprint Retrospective","Assigning a Scrum Master to write code"], correct:1 },
+    { type:"Objective", q:"Which value from the Agile Manifesto is prioritised over \"following a plan\"?",
+      options:["Comprehensive documentation","Contract negotiation","Responding to change","Following processes and tools"], correct:2 },
+    { type:"Objective", q:"The Definition of Done (DoD) exists primarily to:",
+      options:["Assign blame when work is incomplete","Give the team a shared, unambiguous standard for what \"complete\" means","Replace the need for a Sprint Review","Set the Sprint length"], correct:1 },
+    { type:"Scenario", q:"A team keeps running Sprint Planning, Daily Scrums, and Reviews on schedule, but with no real curiosity about improving and no meaningful retrospective actions. What anti-pattern is this?",
+      options:["ScrumBut","Zombie Scrum","Technical debt","Velocity gaming"], correct:1 },
+    { type:"Objective", q:"The \"MVP\" (Minimum Viable Product) is best described as:",
+      options:["A throwaway prototype with no real users","The smallest usable product version that delivers genuine customer value and tests key assumptions","The final, fully-featured release","A backlog of user stories"], correct:1 },
+  ],
+  "Documentation & Closure": [
+    { type:"Objective", q:"What is the primary purpose of a Lessons Learned Register at project closure?",
+      options:["To assign blame for what went wrong","To capture organisational knowledge on what worked and what to improve next time","To justify the final invoice to the client","To replace the final closure report"], correct:1 },
+    { type:"Objective", q:"Which of the following is a required step before formally closing a project?",
+      options:["Deleting all project documentation immediately","Obtaining formal acceptance of deliverables from the client/sponsor","Starting the next project","Skipping the final report if the project was successful"], correct:1 },
+    { type:"Scenario", q:"A project finishes on time and budget, but the team never records what caused two major delays mid-project. What long-term risk does this create?",
+      options:["None — the project is already closed","Future projects may repeat the same avoidable mistakes due to lost organisational knowledge","It guarantees the next project will fail","It has no effect on future work"], correct:1 },
+    { type:"Objective", q:"The final steps of project closure typically include:",
+      options:["Releasing project resources and archiving documentation","Starting a new unrelated project immediately","Deleting the project charter","Ignoring stakeholder sign-off"], correct:0 },
+    { type:"Scenario", q:"A contract with an external vendor ends alongside the project. What must happen before the project can be considered formally closed?",
+      options:["The contract can remain open indefinitely","Administrative/contract closure — formally ending the vendor agreement and confirming all deliverables and payments","Nothing, contracts close automatically","Only the PM needs to informally agree it's over"], correct:1 },
+    { type:"Objective", q:"In project documentation, an Issue Log differs from a Risk Register because it tracks:",
+      options:["Potential future events, like a risk register does","Problems that have already occurred, each with an owner and resolution deadline","Only successfully closed risks","Vendor contracts exclusively"], correct:1 },
+    { type:"Scenario", q:"A project is finished and the client has signed off, but the PM has not yet transferred documentation or trained the receiving team. What closure step is still missing?",
+      options:["Formal Acceptance","Handover & Transition","Financial Closure","Celebration"], correct:1 },
+  ],
+};
+
+const TOPIC_QUOTAS = [
+  { topic:"Foundations & Structure", quota:5 },
+  { topic:"Scope, Stakeholders & Planning", quota:5 },
+  { topic:"Risk, Cost & Procurement", quota:5 },
+  { topic:"Execution, Change & Quality", quota:5 },
+  { topic:"Agile & Scrum", quota:4 },
+  { topic:"Documentation & Closure", quota:1 },
+];
+
+/* Fixed reasoning question — always included, on top of the 25 rotating items */
+const REASONING_QUESTION = {
+  topic:"Reasoning (EVM)", type:"Reasoning",
+  q:"A project has a Budget at Completion (BAC) of $200,000. At the current checkpoint: Planned Value (PV) = $80,000, Earned Value (EV) = $70,000, Actual Cost (AC) = $90,000. Calculate the Cost Performance Index (CPI) and use it to forecast the Estimate at Completion (EAC). What does this tell the PM?",
+  options:[
+    "CPI = 1.14 (AC ÷ EV); EAC ≈ $175,000 — the project is trending under budget",
+    "CPI = EV ÷ AC ≈ 0.78; EAC = BAC ÷ CPI ≈ $257,000 — the project is trending over budget",
+    "CPI = EV ÷ PV = 0.88; EAC ≈ $227,000 — the project is trending over budget",
+    "CPI cannot be calculated without the Schedule Variance"
+  ],
+  correct:1
+};
+
+function shuffle(array){
+  const copy = [...array];
+  for(let i = copy.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function shuffleOptions(item){
+  const indices = shuffle(item.options.map((_, i) => i));
+  return {
+    ...item,
+    options: indices.map(i => item.options[i]),
+    correct: indices.indexOf(item.correct)
+  };
+}
+
+function buildExamSet(){
+  let rotating = [];
+  TOPIC_QUOTAS.forEach(({topic, quota}) => {
+    const drawn = shuffle(QUESTION_POOL[topic]).slice(0, quota).map(q => ({...q, topic}));
+    rotating.push(...drawn);
+  });
+  rotating = shuffle(rotating).map(shuffleOptions);
+  return [...rotating, shuffleOptions(REASONING_QUESTION)];
+}
+
+const PASS_THRESHOLD = 0.70;
+let examSet = [];
+let answers = [];
+let student = {};
+
+function startExam(){
+  const name = document.getElementById('regName').value.trim();
+  const cohort = document.getElementById('regCohort').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  if(!name || !cohort || !email){
+    alert("Please fill in your name, cohort, and email before starting.");
+    return;
+  }
+  student = {name, cohort, email};
+  examSet = buildExamSet();
+  answers = new Array(examSet.length).fill(null);
+  renderExam();
+  document.getElementById('screen-register').classList.add('hidden');
+  document.getElementById('screen-exam').classList.remove('hidden');
+  window.scrollTo(0,0);
+  startTimer();
+}
+
+function startTimer(){
+  examDeadline = Date.now() + EXAM_DURATION_SECONDS * 1000;
+  const display = document.getElementById('timerDisplay');
+  timerInterval = setInterval(() => {
+    const remaining = Math.max(0, Math.round((examDeadline - Date.now()) / 1000));
+    const mins = Math.floor(remaining / 60);
+    const secs = remaining % 60;
+    display.textContent = `${mins}:${secs.toString().padStart(2,'0')}`;
+    display.classList.toggle('warn', remaining <= 120);
+    if(remaining <= 0){
+      clearInterval(timerInterval);
+      display.textContent = "0:00";
+      submitExam(true);
+    }
+  }, 1000);
+}
+
+function renderExam(){
+  const list = document.getElementById('questionList');
+  const trackerRow = document.getElementById('trackerRow');
+  list.innerHTML = '';
+  trackerRow.innerHTML = '';
+  examSet.forEach((item, qi) => {
+    const seg = document.createElement('div');
+    seg.className = 'tracker-seg';
+    seg.id = `seg-${qi}`;
+    trackerRow.appendChild(seg);
+
+    const card = document.createElement('div');
+    card.className = 'card qcard';
+    card.innerHTML = `
+      <div class="qmeta">
+        <span class="qnum">Q${qi+1} / ${examSet.length}</span>
+        <span class="qtype">${item.type}</span>
+      </div>
+      <div class="qtext">${item.q}</div>
+      <div class="opts" id="opts-${qi}"></div>
+    `;
+    list.appendChild(card);
+    const optsDiv = card.querySelector(`#opts-${qi}`);
+    item.options.forEach((opt, oi) => {
+      const label = document.createElement('label');
+      label.className = 'opt';
+      label.id = `opt-${qi}-${oi}`;
+      label.innerHTML = `<input type="radio" name="q${qi}" value="${oi}"> <span>${opt}</span>`;
+      label.querySelector('input').addEventListener('change', () => selectAnswer(qi, oi));
+      optsDiv.appendChild(label);
+    });
+  });
+  updateTracker();
+}
+
+function selectAnswer(qi, oi){
+  answers[qi] = oi;
+  for(let i=0;i<examSet[qi].options.length;i++){
+    document.getElementById(`opt-${qi}-${i}`).classList.toggle('selected', i===oi);
+  }
+  updateTracker();
+}
+
+function updateTracker(){
+  const answeredCount = answers.filter(a => a !== null).length;
+  document.getElementById('trackerCount').textContent = `${answeredCount} / ${examSet.length} answered`;
+  examSet.forEach((_, qi) => {
+    document.getElementById(`seg-${qi}`).classList.toggle('done', answers[qi] !== null);
+  });
+}
+
+function submitExam(timedOut){
+  if(!timedOut && answers.includes(null)){
+    document.getElementById('unansweredWarning').style.display = 'block';
+    const firstUnanswered = answers.indexOf(null);
+    document.getElementById(`opts-${firstUnanswered}`).scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  clearInterval(timerInterval);
+  document.getElementById('unansweredWarning').style.display = 'none';
+
+  // Score + breakdown by topic
+  let correctCount = 0;
+  const topicStats = {};
+  examSet.forEach((item, qi) => {
+    const isCorrect = answers[qi] === item.correct;
+    if(isCorrect) correctCount++;
+    if(!topicStats[item.topic]) topicStats[item.topic] = {correct:0, total:0};
+    topicStats[item.topic].total++;
+    if(isCorrect) topicStats[item.topic].correct++;
+  });
+
+  const percentage = Math.round((correctCount / examSet.length) * 100);
+  const passed = (correctCount / examSet.length) >= PASS_THRESHOLD;
+
+  document.getElementById('resultName').textContent = timedOut
+    ? `${student.name} · ${student.cohort} · auto-submitted at time limit`
+    : `${student.name} · ${student.cohort}`;
+  document.getElementById('scorePercent').textContent = `${percentage}%`;
+  document.getElementById('scoreRaw').textContent = `${correctCount} / ${examSet.length} correct`;
+  document.getElementById('passPill').innerHTML = passed
+    ? '<span class="pill pass">PASS — 70% threshold met</span>'
+    : '<span class="pill fail">BELOW PASS THRESHOLD (70%)</span>';
+
+  const table = document.getElementById('breakdownTable');
+  let rows = '<tr><th>Topic</th><th>Score</th><th style="width:35%;">Accuracy</th></tr>';
+  let breakdownText = '';
+  Object.entries(topicStats).forEach(([topic, s]) => {
+    const pct = Math.round((s.correct/s.total)*100);
+    rows += `<tr>
+      <td>${topic}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;">${s.correct}/${s.total}</td>
+      <td><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;"></div></div></td>
+    </tr>`;
+    breakdownText += `${topic}: ${s.correct}/${s.total} (${pct}%)\\n`;
+  });
+  table.innerHTML = rows;
+
+  document.getElementById('screen-exam').classList.add('hidden');
+  document.getElementById('screen-results').classList.remove('hidden');
+  window.scrollTo(0,0);
+
+  deliverResults({correctCount, percentage, passed, breakdownText, timedOut});
+}
+
+function deliverResults({correctCount, percentage, passed, breakdownText, timedOut}){
+  const instructorStatusEl = document.getElementById('emailStatusInstructor');
+  const studentStatusEl = document.getElementById('emailStatusStudent');
+  const fallbackEl = document.getElementById('mailtoFallback');
+
+  const summaryBody =
+`Student: ${student.name}
+Cohort: ${student.cohort}
+Score: ${correctCount} / ${examSet.length} (${percentage}%)
+Result: ${passed ? 'PASS' : 'BELOW PASS THRESHOLD'}${timedOut ? ' (auto-submitted — 15 minute limit reached)' : ''}
+
+Breakdown by topic:
+${breakdownText}`;
+
+  if(!isEmailConfigured()){
+    instructorStatusEl.className = 'status-line err';
+    instructorStatusEl.textContent = 'Not sent — EmailJS is not yet configured (see setup instructions in the page source).';
+    studentStatusEl.className = 'status-line err';
+    studentStatusEl.textContent = 'Not sent — EmailJS is not yet configured.';
+
+    const mailtoLink = `mailto:${CONFIG.INSTRUCTOR_EMAIL},${student.email}?subject=${encodeURIComponent('PM Assessment Result — ' + student.name)}&body=${encodeURIComponent(summaryBody)}`;
+    fallbackEl.innerHTML = `<a href="${mailtoLink}"><button class="btn-secondary">Send result manually via email →</button></a>`;
+    return;
+  }
+
+  const baseParams = {
+    student_name: student.name,
+    cohort: student.cohort,
+    score: `${correctCount} / ${examSet.length}`,
+    percentage: `${percentage}%`,
+    pass_status: passed ? 'PASS' : 'BELOW PASS THRESHOLD',
+    breakdown: breakdownText
+  };
+
+  emailjs.send(CONFIG.EMAILJS_SERVICE_ID, CONFIG.EMAILJS_TEMPLATE_ID, {...baseParams, to_email: CONFIG.INSTRUCTOR_EMAIL})
+    .then(() => {
+      instructorStatusEl.className = 'status-line ok';
+      instructorStatusEl.textContent = `Sent to instructor (${CONFIG.INSTRUCTOR_EMAIL}).`;
+    })
+    .catch(err => {
+      instructorStatusEl.className = 'status-line err';
+      instructorStatusEl.textContent = 'Failed to send to instructor — check EmailJS configuration.';
+      console.error(err);
+    });
+
+  emailjs.send(CONFIG.EMAILJS_SERVICE_ID, CONFIG.EMAILJS_TEMPLATE_ID, {...baseParams, to_email: student.email})
+    .then(() => {
+      studentStatusEl.className = 'status-line ok';
+      studentStatusEl.textContent = `Sent your copy to ${student.email}.`;
+    })
+    .catch(err => {
+      studentStatusEl.className = 'status-line err';
+      studentStatusEl.textContent = 'Failed to send your copy — check EmailJS configuration.';
+      console.error(err);
+    });
+}
+</script>
+</body>
+</html>
